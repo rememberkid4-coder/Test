@@ -22,10 +22,10 @@ beams, and hears each other die.
 
 ## Setup (once)
 
-1. **Create the project.** In Unity Hub, create a new project with **Unity 6000.0 LTS** and the **Universal 3D**
-   template. That template supplies URP and its settings.
-2. **Add GAPE.** Copy this repo's `Assets/GAPE` into the new project's `Assets/` folder (or clone the repo straight into
-   the project folder).
+1. **Open the project.** Clone this repo and open the folder in Unity Hub (Add > select folder), using Unity 6000.0 LTS.
+   `Packages/manifest.json` installs every package automatically.
+2. **Set up the project.** Run **GAPE > Setup Project**. It creates URP and sets Android, OpenXR and Meta Quest. This
+   replaces steps 3–5 below, which are kept only as a reference.
 3. **Install packages.** Window > Package Manager > + > *Add package by name*, then add each of these:
    | Package | Version |
    |---|---|
@@ -50,6 +50,51 @@ beams, and hears each other die.
    creates the materials, the player and monster prefabs, the forest of 320 trees with colliders, the board, the
    lighting, fog and post-processing, and saves `Assets/GAPE/GAPE.unity` into the build list.
 8. **Run it.** Press Play in the editor (desktop test mode), or Build And Run to a Quest.
+
+## Cloud build (no PC needed)
+
+GitHub builds the Quest APK for you with [GameCI](https://game.ci). The workflow is `.github/workflows/build-quest.yml`,
+and it uses Unity 6000.0.86f1. You only need a browser, and the Quest browser works.
+
+**1. Get a Unity licence file (one time).** GameCI needs a `.ulf` file, which only Unity Hub can create.
+- On any computer: install Unity Hub, sign in, go to Preferences > Licenses > Add > *Get a free personal license*. Then
+  add the file as a secret (step 2). The file is at:
+  - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+  - Mac: `/Library/Application Support/Unity/Unity_lic.ulf`
+- With no computer, use a Codespace:
+  1. On GitHub: **Code > Codespaces > Create codespace on main**.
+  2. Wait for setup to finish. Open the **Ports** tab, then the **6080** link (password `gape`). That's a Linux desktop.
+  3. On that desktop, open a terminal and run `unityhub --no-sandbox`. Sign in and add a free Personal licence as above.
+  4. In the Codespace's own terminal (not the desktop), run `bash Tools/license/save-secrets.sh`. It logs you into
+     GitHub, then saves all three secrets for you.
+  5. Delete the Codespace afterwards (Code > Codespaces > ... > Delete). It uses free monthly hours.
+
+**2. Add repository secrets.** Skip this if `save-secrets.sh` already did it. Go to Settings > Secrets and variables >
+Actions > New repository secret, and add:
+- `UNITY_LICENSE`: the whole contents of the `.ulf` file
+- `UNITY_EMAIL`: your Unity account email
+- `UNITY_PASSWORD`: your Unity account password
+
+**3. Build.** Go to Actions > **Build Quest APK** > Run workflow. A build takes roughly 30–60 minutes the first time and
+is faster later, because the build cache is reused. When it's done, open the run and download the
+`GAPE-quest-apk-N` artifact. It's a zip containing `GAPE.apk`. Every push to `main` also starts a build.
+
+**4. Install on the Quest without a PC.**
+1. In the Meta Horizon phone app, turn on Developer Mode (you need a free Meta developer account).
+2. Connect the Quest to an **Android** phone with a USB-C cable.
+3. Install the APK with **Bugjaeger** (Play Store). It shows up in the headset under Library > Unknown Sources.
+
+**If a build fails,** open the failed run, then the **Build** step, and search the log for `[GAPE]` or `error`. Paste that
+part to whoever is fixing it.
+
+The CI build calls `Gape.EditorTools.GapeCI.BuildQuest`, which does the following. The same steps are on the GAPE menu as
+**Setup Project**.
+- Creates a Quest-tuned URP asset.
+- Sets Android to IL2CPP, ARM64, API level 32, Vulkan and linear colour.
+- Turns on OpenXR with Meta Quest support and the Touch controller profile, in single-pass instanced mode.
+- Runs Build Everything.
+- Applies OpenXR's automatic validation fixes.
+- Builds the APK.
 
 ## Controls
 
@@ -93,6 +138,9 @@ beams, and hears each other die.
 - **Checked.** All C# (game and editor builder) compiles against the real Netcode for GameObjects and Unity Transport
   sources, against the Unity engine and editor reference assemblies, and against API stubs checked line by line against
   the URP 17, Input System and Multiplayer Services sources. It compiles with both input backends.
+- **Cloud build.** The workflow and `GapeCI.cs` have never run. The first runs will likely need fixes.
+  `GapeCI.cs` was compile-checked against XR Management, OpenXR and URP signatures taken from their real sources. Three
+  Unity 6-only player-setting APIs could only be confirmed by reading the OpenXR source that uses them.
 - **Not yet checked.**
   - It has not been opened in the Unity editor, built for Quest, or played. Expect a first round of in-editor fixes.
   - Shaders, the glTFast import, and the scene builder's output have only been checked by reading them.

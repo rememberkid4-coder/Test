@@ -1,0 +1,77 @@
+name: Build Quest APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'Assets/**', 'Packages/**', 'ProjectSettings/**', '.github/workflows/build-quest.yml' ]
+
+concurrency:
+  group: build-quest
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Unity ${{ vars.UNITY_VERSION || '6000.0.86f1' }} -> Android (Quest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$UNITY_LICENSE" ] && missing="$missing UNITY_LICENSE"
+          [ -z "$UNITY_EMAIL" ] && missing="$missing UNITY_EMAIL"
+          [ -z "$UNITY_PASSWORD" ] && missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing (see README > Cloud build)"; exit 1; fi
+
+      - name: Free disk space (the Unity Android image is ~7 GB)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Android-
+
+      - name: Build
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: ${{ vars.UNITY_VERSION || '6000.0.86f1' }}
+          targetPlatform: Android
+          buildMethod: Gape.EditorTools.GapeCI.BuildQuest
+          buildName: GAPE
+          androidExportType: androidPackage
+          allowDirtyBuild: true
+
+      - name: Find APK
+        id: apk
+        run: |
+          f=$(find build -name '*.apk' | head -1)
+          if [ -z "$f" ]; then echo "::error::No APK was produced. Open the Build step log and search for [GAPE] or 'error'."; exit 1; fi
+          ls -la "$f"; echo "path=$f" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GAPE-quest-apk-${{ github.run_number }}
+          path: ${{ steps.apk.outputs.path }}
+          retention-days: 30
