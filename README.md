@@ -61,15 +61,18 @@ and it uses Unity 6000.0.86f1. You only need a browser, and the Quest browser wo
   add the file as a secret (step 2). The file is at:
   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
   - Mac: `/Library/Application Support/Unity/Unity_lic.ulf`
-- With no computer, use a Codespace:
-  1. On GitHub: **Code > Codespaces > Create codespace on main**.
-  2. Wait for setup to finish. Open the **Ports** tab, then the **6080** link (password `gape`). That's a Linux desktop.
-  3. On that desktop, open a terminal and run `unityhub --no-sandbox`. Sign in and add a free Personal licence as above.
-  4. In the Codespace's own terminal (not the desktop), run `bash Tools/license/save-secrets.sh`. It logs you into
-     GitHub, then saves all three secrets for you.
-  5. Delete the Codespace afterwards (Code > Codespaces > ... > Delete). It uses free monthly hours.
+- With no computer, use a Codespace. No typing in a terminal is needed:
+  1. On GitHub: **Code > Codespaces > Create codespace on main**. If you already have an older GAPE Codespace, delete
+     it first, so the new one picks up the latest setup.
+  2. Wait about 5 minutes for setup. Open the **Ports** tab, then **6080** (password `gape`). Unity Hub opens there by
+     itself; it can take a minute to appear.
+  3. Sign in to Unity Hub. If the Quest keyboard won't type on the desktop, open the sidebar on the desktop's left edge
+     and paste into its clipboard box, then right-click > Paste in the field. Then go to the gear icon > Licenses >
+     Add > *Get a free personal license*.
+  4. Open port **8080**. When the licence is ready, the page shows it. Tap **Select all**, then copy it.
+  5. Delete the Codespace afterwards. It uses free monthly hours.
 
-**2. Add repository secrets.** Skip this if `save-secrets.sh` already did it. Go to Settings > Secrets and variables >
+**2. Add repository secrets.** Go to Settings > Secrets and variables >
 Actions > New repository secret, and add:
 - `UNITY_LICENSE`: the whole contents of the `.ulf` file
 - `UNITY_EMAIL`: your Unity account email

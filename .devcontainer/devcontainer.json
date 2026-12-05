@@ -2,11 +2,29 @@
   "name": "GAPE licence helper (Unity Hub in a browser desktop)",
   "image": "mcr.microsoft.com/devcontainers/base:bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/desktop-lite:1": { "password": "gape", "webPort": "6080" },
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "password": "gape",
+      "webPort": "6080"
+    },
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "forwardPorts": [6080],
-  "portsAttributes": { "6080": { "label": "Desktop (password: gape)", "onAutoForward": "openBrowser" } },
+  "forwardPorts": [
+    6080,
+    8080
+  ],
+  "portsAttributes": {
+    "6080": {
+      "label": "1 Desktop (password: gape)",
+      "onAutoForward": "openBrowser"
+    },
+    "8080": {
+      "label": "2 Licence (copy from here)",
+      "onAutoForward": "notify"
+    }
+  },
   "postCreateCommand": "bash Tools/license/install-hub.sh",
-  "hostRequirements": { "cpus": 2 }
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "postStartCommand": "setsid nohup bash Tools/license/autostart.sh >/dev/null 2>&1 &"
 }
