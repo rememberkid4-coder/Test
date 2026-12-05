@@ -26,6 +26,6 @@ ULF="$HOME/.local/share/unity3d/Unity/Unity_lic.ulf"
 # wait for the desktop, then keep Unity Hub open on it
 for i in $(seq 1 60); do [ -S /tmp/.X11-unix/X1 ] && break; sleep 2; done
 while true; do
-  pgrep -f "unityhub-bin|/opt/unityhub/unityhub" >/dev/null || DISPLAY=:1 nohup unityhub --no-sandbox >/tmp/unityhub.log 2>&1 &
+  pgrep -x unityhub >/dev/null || DISPLAY=:1 nohup unityhub --no-sandbox --disable-gpu >/tmp/unityhub.log 2>&1 &
   sleep 20
 done

@@ -9,4 +9,4 @@ echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] https://hub
 sudo apt-get update
 sudo apt-get install -y unityhub
 xdg-settings set default-web-browser firefox-esr.desktop 2>/dev/null || true
-echo "Done. Open the Desktop tab (port 6080, password gape), open a terminal there and run: unityhub --no-sandbox"
+echo "Done. Open the Desktop tab (port 6080, password gape), open a terminal there and run: unityhub --no-sandbox --disable-gpu"
